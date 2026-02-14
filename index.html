@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Corporate BS Detector 💼</title>
+<meta property="og:title" content="Corporate BS Detector 💼">
+<meta property="og:description" content="Can you tell real corporate jargon from total BS? Take the test!">
+<meta property="og:type" content="website">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.container {
+  width: 100%;
+  max-width: 480px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* ===== START SCREEN ===== */
+#start-screen .emoji-big { font-size: 5rem; margin-bottom: 1rem; }
+#start-screen h1 {
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#start-screen .subtitle {
+  color: #888;
+  font-size: 0.95rem;
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+.btn-start {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  border: none;
+  padding: 1rem 3rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-start:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(102,126,234,0.4); }
+.btn-start:active { transform: scale(0.98); }
+
+/* ===== GAME SCREEN ===== */
+#game-screen { display: none; }
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+.hud-item { font-size: 0.85rem; color: #888; }
+.hud-item span { color: #fff; font-size: 1.1rem; }
+
+.streak-display {
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+
+.timer-bar-container {
+  width: 100%;
+  height: 4px;
+  background: #222;
+  border-radius: 4px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+.timer-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 4px;
+  transition: width 0.1s linear;
+}
+.timer-bar.danger { background: linear-gradient(90deg, #f5576c, #ff6b6b); }
+
+.phrase-card {
+  background: #151515;
+  border: 1px solid #222;
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  margin-bottom: 2rem;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s;
+}
+.phrase-card.correct { border-color: #4ade80; background: #0a1f0a; }
+.phrase-card.wrong { border-color: #f5576c; background: #1f0a0a; }
+
+.phrase-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+}
+
+.feedback {
+  font-size: 0.85rem;
+  color: #888;
+  margin-top: 0.8rem;
+  min-height: 1.2rem;
+  font-weight: 500;
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.btn-answer {
+  flex: 1;
+  padding: 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: 2px solid #333;
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  background: #151515;
+  color: #fff;
+}
+.btn-answer:active { transform: scale(0.95); }
+.btn-real { }
+.btn-real:hover, .btn-real.active { background: #0a2f0a; border-color: #4ade80; color: #4ade80; }
+.btn-fake { }
+.btn-fake:hover, .btn-fake.active { background: #2f0a0a; border-color: #f5576c; color: #f5576c; }
+.btn-answer:disabled { opacity: 0.5; cursor: default; }
+
+/* ===== RESULT SCREEN ===== */
+#result-screen { display: none; }
+
+.result-emoji { font-size: 4rem; margin-bottom: 1rem; }
+.result-title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 0.3rem;
+}
+.result-score {
+  font-size: 4rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0.5rem 0;
+}
+.result-label { color: #888; font-size: 0.9rem; margin-bottom: 0.3rem; }
+.result-rank {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f093fb;
+  margin-bottom: 2rem;
+}
+.result-stats {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.stat { text-align: center; }
+.stat-val { font-size: 1.4rem; font-weight: 800; }
+.stat-label { font-size: 0.7rem; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+
+.btn-share {
+  background: #0077b5;
+  color: #fff;
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  margin-bottom: 0.8rem;
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.btn-share:hover { transform: scale(1.02); }
+.btn-share.twitter { background: #1da1f2; }
+.btn-share.copy-link { background: #333; }
+.btn-share.whatsapp { background: #25d366; }
+
+.btn-replay {
+  background: transparent;
+  color: #888;
+  border: 1px solid #333;
+  padding: 0.8rem 2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+  margin-top: 0.5rem;
+  transition: all 0.2s;
+}
+.btn-replay:hover { color: #fff; border-color: #666; }
+
+/* Animations */
+@keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pop { 0% { transform: scale(0.8); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.animate-in { animation: slideIn 0.4s ease-out; }
+.animate-pop { animation: pop 0.3s ease-out; }
+.animate-shake { animation: shake 0.3s ease-out; }
+
+.combo-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3rem;
+  font-weight: 900;
+  pointer-events: none;
+  opacity: 0;
+  transition: all 0.5s;
+  z-index: 100;
+}
+.combo-popup.show {
+  opacity: 1;
+  transform: translate(-50%, -80%);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="emoji-big">🕵️</div>
+    <h1>Corporate BS<br>Detector</h1>
+    <p class="subtitle">
+      20 phrases. 4 seconds each.<br>
+      Can you tell real corporate jargon from total BS?
+    </p>
+    <button class="btn-start" onclick="startGame()">Let's Go →</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen">
+    <div class="hud">
+      <div class="hud-item">Q <span id="q-num">1</span>/20</div>
+      <div class="hud-item streak-display" id="streak-display"></div>
+      <div class="hud-item">Score <span id="score-display">0</span></div>
+    </div>
+    <div class="timer-bar-container">
+      <div class="timer-bar" id="timer-bar"></div>
+    </div>
+    <div class="phrase-card" id="phrase-card">
+      <div class="phrase-text" id="phrase-text"></div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="buttons">
+      <button class="btn-answer btn-real" id="btn-real" onclick="answer(true)">✅ LEGIT</button>
+      <button class="btn-answer btn-fake" id="btn-fake" onclick="answer(false)">🚩 BS!</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-emoji" id="result-emoji"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-label">points</div>
+    <div class="result-rank" id="result-rank"></div>
+    <div class="result-stats">
+      <div class="stat">
+        <div class="stat-val" id="stat-correct">0</div>
+        <div class="stat-label">Correct</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="stat-streak">0</div>
+        <div class="stat-label">Best Streak</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val" id="stat-speed">0s</div>
+        <div class="stat-label">Avg Speed</div>
+      </div>
+    </div>
+    <button class="btn-share" onclick="shareLinkedIn()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      Share on LinkedIn
+    </button>
+    <button class="btn-share twitter" onclick="shareTwitter()">
+      Share on 𝕏
+    </button>
+    <button class="btn-share whatsapp" onclick="shareWhatsApp()">
+      Share on WhatsApp
+    </button>
+    <button class="btn-share copy-link" onclick="copyResult()">
+      📋 Copy Result
+    </button>
+    <button class="btn-replay" onclick="startGame()">Play Again</button>
+  </div>
+
+</div>
+
+<div class="combo-popup" id="combo-popup"></div>
+
+<script>
+// ===== PHRASE DATABASE =====
+const PHRASES = [
+  // REAL corporate jargon [phrase, true, explanation]
+  { text: "Circle Back", real: true, tip: "Real — means to revisit a topic later" },
+  { text: "Move the Needle", real: true, tip: "Real — to make a noticeable difference" },
+  { text: "Low-Hanging Fruit", real: true, tip: "Real — easy wins" },
+  { text: "Boil the Ocean", real: true, tip: "Real — attempting something impossibly ambitious" },
+  { text: "Tiger Team", real: true, tip: "Real — a specialized task force" },
+  { text: "Dogfooding", real: true, tip: "Real — using your own product internally" },
+  { text: "Swim Lane", real: true, tip: "Real — someone's area of responsibility" },
+  { text: "Helicopter View", real: true, tip: "Real — a high-level overview" },
+  { text: "Eat Your Own Cooking", real: true, tip: "Real — same as dogfooding" },
+  { text: "Run It Up the Flagpole", real: true, tip: "Real — present an idea to see reactions" },
+  { text: "Open the Kimono", real: true, tip: "Real — to share information transparently" },
+  { text: "Peel the Onion", real: true, tip: "Real — to examine layer by layer" },
+  { text: "Rightsizing", real: true, tip: "Real — a polite term for layoffs" },
+  { text: "Bleeding Edge", real: true, tip: "Real — beyond cutting edge, risky innovation" },
+  { text: "Learnings", real: true, tip: "Real — things we learned (not a real word, but real jargon)" },
+  { text: "Net Net", real: true, tip: "Real — the bottom line summary" },
+  { text: "Ping Me", real: true, tip: "Real — send me a message" },
+  { text: "Synergy", real: true, tip: "Real — the ultimate corporate buzzword" },
+  { text: "North Star Metric", real: true, tip: "Real — the one key metric that matters" },
+  { text: "Take This Offline", real: true, tip: "Real — discuss privately after the meeting" },
+  { text: "Bandwidth", real: true, tip: "Real — available capacity / time" },
+  { text: "Deep Dive", real: true, tip: "Real — thorough analysis" },
+  { text: "Scalable Solution", real: true, tip: "Real — grows with demand" },
+  { text: "Thought Leadership", real: true, tip: "Real — being an authority in your space" },
+  { text: "Value Proposition", real: true, tip: "Real — why a customer should buy" },
+  // FAKE buzzwords
+  { text: "Quantum Alignment", real: false, tip: "BS — sounds techy but means nothing" },
+  { text: "Reverse Mentoring the Pipeline", real: false, tip: "BS — word salad" },
+  { text: "Synergize the Verticals", real: false, tip: "BS — peak corporate nonsense" },
+  { text: "Blockchain the Workflow", real: false, tip: "BS — verb-ifying blockchain" },
+  { text: "Parallel Path the Ecosystem", real: false, tip: "BS — impressive sounding gibberish" },
+  { text: "Agile Waterfall Hybrid Mesh", real: false, tip: "BS — contradictory methodology soup" },
+  { text: "Innovation Debt Ceiling", real: false, tip: "BS — sounds real but isn't a thing" },
+  { text: "Proactive Retroactivity", real: false, tip: "BS — literally a contradiction" },
+  { text: "Stakeholder Velocity Index", real: false, tip: "BS — fake metric" },
+  { text: "Double-Click the Culture", real: false, tip: "BS — you can't click culture" },
+  { text: "Sunset the Bandwidth", real: false, tip: "BS — mixing jargon randomly" },
+  { text: "Leverage the Leverage", real: false, tip: "BS — recursive nonsense" },
+  { text: "Disruptive Continuity", real: false, tip: "BS — an oxymoron" },
+  { text: "Hyper-Localize the Cloud", real: false, tip: "BS — contradictory tech terms" },
+  { text: "Pre-Align the Post-Mortem", real: false, tip: "BS — aligning something that hasn't happened" },
+  { text: "Operationalize the Vibe", real: false, tip: "BS — vibes aren't operational" },
+  { text: "Cascade the Optics", real: false, tip: "BS — impressive sounding nothingness" },
+  { text: "Growth Hack the Org Chart", real: false, tip: "BS — that's not how org charts work" },
+  { text: "Ideation Throughput", real: false, tip: "BS — measuring ideas per second?" },
+  { text: "Omnichannel Mindfulness", real: false, tip: "BS — corporate meets wellness buzzword" },
+  { text: "Pivot the Core Competency", real: false, tip: "BS — you don't pivot competencies" },
+  { text: "Democratize the Bottleneck", real: false, tip: "BS — that would make things worse" },
+  { text: "Micro-Disrupt the Macro", real: false, tip: "BS — small-disrupt the big? No." },
+  { text: "Incentivize the Friction", real: false, tip: "BS — why would you incentivize friction?" },
+  { text: "Solutionize the Pain Point", real: false, tip: "BS — solutionize isn't a word (yet)" },
+];
+
+// ===== GAME STATE =====
+let currentRound = [];
+let questionIndex = 0;
+let score = 0;
+let streak = 0;
+let bestStreak = 0;
+let correct = 0;
+let totalTime = 0;
+let timerInterval = null;
+let timeLeft = 4000;
+let answered = false;
+const TOTAL_QUESTIONS = 20;
+const TIME_PER_Q = 4000; // 4 seconds
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startGame() {
+  // Pick 20 random phrases (balanced real/fake)
+  const reals = shuffle(PHRASES.filter(p => p.real)).slice(0, 10);
+  const fakes = shuffle(PHRASES.filter(p => !p.real)).slice(0, 10);
+  currentRound = shuffle([...reals, ...fakes]);
+  
+  questionIndex = 0;
+  score = 0;
+  streak = 0;
+  bestStreak = 0;
+  correct = 0;
+  totalTime = 0;
+  
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  document.getElementById('game-screen').className = 'animate-in';
+  
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = currentRound[questionIndex];
+  
+  document.getElementById('q-num').textContent = questionIndex + 1;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('streak-display').textContent = streak > 1 ? `🔥 ${streak}x` : '';
+  document.getElementById('phrase-text').textContent = q.text;
+  document.getElementById('feedback').textContent = '';
+  
+  const card = document.getElementById('phrase-card');
+  card.className = 'phrase-card animate-in';
+  
+  document.getElementById('btn-real').disabled = false;
+  document.getElementById('btn-fake').disabled = false;
+  document.getElementById('btn-real').className = 'btn-answer btn-real';
+  document.getElementById('btn-fake').className = 'btn-answer btn-fake';
+  
+  // Start timer
+  timeLeft = TIME_PER_Q;
+  const bar = document.getElementById('timer-bar');
+  bar.style.width = '100%';
+  bar.className = 'timer-bar';
+  
+  clearInterval(timerInterval);
+  const startTime = Date.now();
+  timerInterval = setInterval(() => {
+    const elapsed = Date.now() - startTime;
+    timeLeft = TIME_PER_Q - elapsed;
+    const pct = Math.max(0, (timeLeft / TIME_PER_Q) * 100);
+    bar.style.width = pct + '%';
+    if (pct < 30) bar.className = 'timer-bar danger';
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timeOut();
+    }
+  }, 50);
+}
+
+function timeOut() {
+  if (answered) return;
+  answered = true;
+  
+  const q = currentRound[questionIndex];
+  streak = 0;
+  
+  document.getElementById('btn-real').disabled = true;
+  document.getElementById('btn-fake').disabled = true;
+  document.getElementById('phrase-card').className = 'phrase-card wrong animate-shake';
+  document.getElementById('feedback').textContent = `⏰ Time's up! ${q.tip}`;
+  document.getElementById('streak-display').textContent = '';
+  
+  setTimeout(nextQuestion, 1800);
+}
+
+function answer(guessedReal) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  
+  const q = currentRound[questionIndex];
+  const isCorrect = guessedReal === q.real;
+  const responseTime = TIME_PER_Q - timeLeft;
+  totalTime += responseTime;
+  
+  // Highlight chosen button
+  if (guessedReal) {
+    document.getElementById('btn-real').className = 'btn-answer btn-real active';
+  } else {
+    document.getElementById('btn-fake').className = 'btn-answer btn-fake active';
+  }
+  document.getElementById('btn-real').disabled = true;
+  document.getElementById('btn-fake').disabled = true;
+  
+  const card = document.getElementById('phrase-card');
+  
+  if (isCorrect) {
+    correct++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    
+    // Score: base 100 + speed bonus + streak multiplier
+    const speedBonus = Math.round((timeLeft / TIME_PER_Q) * 50);
+    const streakMultiplier = Math.min(streak, 5);
+    const points = (100 + speedBonus) * streakMultiplier;
+    score += points;
+    
+    card.className = 'phrase-card correct animate-pop';
+    document.getElementById('feedback').textContent = `✅ +${points} pts! ${q.tip}`;
+    document.getElementById('score-display').textContent = score;
+    document.getElementById('streak-display').textContent = streak > 1 ? `🔥 ${streak}x` : '';
+    
+    // Combo popups
+    if (streak === 5) showCombo('🔥 ON FIRE!');
+    if (streak === 10) showCombo('🚀 UNSTOPPABLE!');
+    if (streak === 15) showCombo('👑 LEGENDARY!');
+  } else {
+    streak = 0;
+    card.className = 'phrase-card wrong animate-shake';
+    document.getElementById('feedback').textContent = `❌ Wrong! ${q.tip}`;
+    document.getElementById('streak-display').textContent = '';
+  }
+  
+  setTimeout(nextQuestion, 1800);
+}
+
+function nextQuestion() {
+  questionIndex++;
+  if (questionIndex >= TOTAL_QUESTIONS) {
+    showResults();
+  } else {
+    showQuestion();
+  }
+}
+
+function showCombo(text) {
+  const popup = document.getElementById('combo-popup');
+  popup.textContent = text;
+  popup.className = 'combo-popup show';
+  setTimeout(() => { popup.className = 'combo-popup'; }, 1200);
+}
+
+function showResults() {
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('result-screen').className = 'animate-in';
+  
+  const pct = Math.round((correct / TOTAL_QUESTIONS) * 100);
+  const avgSpeed = correct > 0 ? (totalTime / TOTAL_QUESTIONS / 1000).toFixed(1) : '—';
+  
+  // Rank
+  let emoji, title, rank;
+  if (pct >= 95) { emoji = '👑'; title = 'BS Grandmaster'; rank = 'Nothing gets past you. You ARE the boardroom.'; }
+  else if (pct >= 85) { emoji = '🕵️'; title = 'Senior BS Analyst'; rank = 'You could smell a fake KPI from three floors away.'; }
+  else if (pct >= 70) { emoji = '💼'; title = 'Middle Management'; rank = "Not bad! You've sat through enough all-hands to know."; }
+  else if (pct >= 50) { emoji = '📎'; title = 'Corporate Intern'; rank = "You're still learning the jargon jungle."; }
+  else { emoji = '🤡'; title = 'BS Generator'; rank = "Are you sure you're not writing these?"; }
+  
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = score;
+  document.getElementById('result-rank').textContent = rank;
+  document.getElementById('stat-correct').textContent = `${correct}/${TOTAL_QUESTIONS}`;
+  document.getElementById('stat-streak').textContent = bestStreak;
+  document.getElementById('stat-speed').textContent = avgSpeed + 's';
+}
+
+function getShareText() {
+  const pct = Math.round((correct / TOTAL_QUESTIONS) * 100);
+  let rank;
+  if (pct >= 95) rank = '👑 BS Grandmaster';
+  else if (pct >= 85) rank = '🕵️ Senior BS Analyst';
+  else if (pct >= 70) rank = '💼 Middle Management';
+  else if (pct >= 50) rank = '📎 Corporate Intern';
+  else rank = '🤡 BS Generator';
+  
+  return `I scored ${score} points (${correct}/20) on the Corporate BS Detector!\n\nRank: ${rank}\n🔥 Best streak: ${bestStreak}\n\nCan you tell real corporate jargon from total BS?\n\n🎮 Play here: ${window.location.href}`;
+}
+
+function shareLinkedIn() {
+  const text = encodeURIComponent(getShareText());
+  window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}&summary=${text}`, '_blank');
+}
+
+function shareTwitter() {
+  const text = encodeURIComponent(getShareText());
+  window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank');
+}
+
+function shareWhatsApp() {
+  const text = encodeURIComponent(getShareText());
+  window.open(`https://wa.me/?text=${text}`, '_blank');
+}
+
+function copyResult() {
+  navigator.clipboard.writeText(getShareText()).then(() => {
+    const btn = document.querySelector('.copy-link');
+    btn.textContent = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = '📋 Copy Result'; }, 2000);
+  });
+}
+
+// Keyboard support
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('game-screen').style.display === 'block') {
+    if (e.key === 'ArrowLeft' || e.key === 'a') answer(true);
+    if (e.key === 'ArrowRight' || e.key === 'd') answer(false);
+  }
+  if (e.key === 'Enter' && document.getElementById('start-screen').style.display !== 'none') {
+    startGame();
+  }
+});
+</script>
+
+</body>
+</html>
